@@ -1,14 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 #include <stdbool.h>
-#include <windows.h> // just to fix the degree symbol and to put a flashy wait sequence
 
 
-void exit(int status);
+// some comments are written for further refeerence during coding
+
 
 int main(){
-    SetConsoleOutputCP(CP_UTF8); // for the terminal to display degrees celcius, change character set to UTF8
     
     // assigned group number = 1, make K constant so it doesn't change
     const int K = (1 % 7) + 1;
@@ -31,7 +29,7 @@ int main(){
     int valid_reading_count = 0; // needed for average calculation
     int normal = 0, warning = 0, critical = 0; // for statistics, tracks how many times the machine shows normal, warning, or critical
     int consecutive_crit = 0; // how many times critical has been 
-    int temp_sum; // stores total sum of valid temperatures to calculate average
+    float temp_sum; // stores total sum of valid temperatures to calculate average
     bool running; // true or false depending on if user starts new session or not
     bool shutdown = false; // used in statistics to display whether the program ended in shutdown or not
 
@@ -65,6 +63,7 @@ int main(){
             normal = 0;
             warning = 0;
             critical = 0;
+            valid_reading_count = 0;
             consecutive_crit = 0;
             temp_sum = 0;
             status = 0;
@@ -78,7 +77,7 @@ int main(){
                 // validation loop for spindle temperature
                 do{
                     // prompt user for spindle temperature
-                    printf("Please enter spindle temperature (\u00B0C) [0 - 150], Enter [-1] to terminate session: ");
+                    printf("Please enter spindle temperature (C) [0 - 150], Enter [-1] to terminate session: ");
                     scanf("%f", &temperature);
                     printf("\n");
                 
@@ -110,11 +109,12 @@ int main(){
                     printf("----> To review, current reading is %.2f \u00B0C, %.2f mm/s\n\n", temperature, vibration);
                     if(temperature >= temp_critical || vibration >= vib_critical || (temperature >= temp_warning && vibration >= vib_warning)){
                         printf("Machine Status: CRITICAL condition\n");
+                        consecutive_crit++; // counter value for the 3 time thing
                         printf("Action taken: EMERGENCY STOP\n\n");
-                        printf("Consecutive CRITTICAL readings: %d/3",consecutive_crit); // Emergency Shutdown happens at 3/3
+                        printf("Consecutive CRITTICAL readings: %d/3\n",consecutive_crit); // Emergency Shutdown happens at 3/3
                         status = 1; // 1 is to show "CRITICAL" when prompted to with choice = 2
                         critical++;
-                        consecutive_crit++; // counter value for the 3 time ting
+                        
 
                         // check for 3 critical readings in a row
                         if(consecutive_crit == 3){
@@ -134,7 +134,7 @@ int main(){
 
                     } else {
                         printf("The machine is in a NORMAL condition.\n\n");
-                        printf("Action taken: none, continue machining");
+                        printf("Action taken: none, continue machining\n\n");
                         status = 3;
                         normal++;
                         consecutive_crit = 0;
@@ -153,9 +153,10 @@ int main(){
                 printf("Number of CRITICAL readings: %d\n", critical);
                 if(valid_reading_count != 0){ // only find average when denominator isn't 0
                     printf("Average temperature: %.2f C\n", temp_sum/valid_reading_count);
-                    printf("Critical percentage: %.2f %\n", (critical/valid_reading_count)*100);
+                    float calculation_crit = critical; // the variable critical has an integer value. to calculate percentage, it must be float.
+                    printf("Critical percentage: %.2f %%\n", (calculation_crit/valid_reading_count)*100);
                     printf("Most recent inputs:\nTemperature: %.2f C, %.2f mm/s\n", latest_temp,vibration);
-                } else { // if denomitor is 0 and invalid
+                } else { // if denominator is 0 and invalid
                     printf("There are no valid readings yet. Please input valid reasons in your next session");
                 }
                 // select condition of machine 
@@ -173,7 +174,7 @@ int main(){
                         break;
 
                     default:
-                        printf("There are no recent sessions. Please start monitoring to record your first session.\n\n");
+                        printf("There are no valid readings. Please start monitoring to record your first session.\n\n");
 
                 }
         
