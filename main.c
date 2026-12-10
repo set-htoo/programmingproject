@@ -106,7 +106,7 @@ int main(){
                     valid_reading_count++; // both values are validated so +1 for average divisor
                     temp_sum = temp_sum + temperature; // at first it was adding -1, but when moved into the else, it only adds when temperature isn't -1.
                     latest_temp = temperature;
-                    printf("----> To review, current reading is %.2f \u00B0C, %.2f mm/s\n\n", temperature, vibration);
+                    printf("----> To review, current reading is %.2f C, %.2f mm/s\n\n", temperature, vibration);
                     if(temperature >= temp_critical || vibration >= vib_critical || (temperature >= temp_warning && vibration >= vib_warning)){
                         printf("Machine Status: CRITICAL condition\n");
                         consecutive_crit++; // counter value for the 3 time thing
